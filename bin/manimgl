@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# Remove -se and its value from arguments
+args=()
+skip_next=false
+for arg in "$@"; do
+    if [ "$skip_next" = true ]; then
+        skip_next=false
+        continue
+    fi
+    if [ "$arg" = "-se" ]; then
+        skip_next=true
+        continue
+    fi
+    args+=("$arg")
+done
+
+# Activate virtual environment and run manimgl with filtered arguments
+source ".mgl-venv/bin/activate"
+
+# which manimgl should output /workspaces/Manim/.mgl-venv/bin/manimgl
+if [ "$(which manimgl)" = "/workspaces/Manim/.mgl-venv/bin/manimgl" ]; then
+  echo "in .mgl-venv"
+else
+  echo "NOT in .mgl-venv → $(which manimgl)"
+fi
+
+
+# Run manimgl with filtered arguments
+xvfb-run -a /workspaces/Manim/.mgl-venv/bin/manimgl --fps 5 "${args[@]}" -w | tee /tmp/output.txt
+code /tmp/output.txt
